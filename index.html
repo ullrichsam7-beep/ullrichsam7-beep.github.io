@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Adventure</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Load Lucide icons -->
+    <script src="https://unpkg.com/lucide@0.395.0/dist/umd/lucide.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #09f;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Custom modal styles */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            max-width: 90%;
+            width: 500px;
+        }
+    </style>
+</head>
+<body class="h-full flex items-center justify-center p-4 md:p-8">
+
+    <!-- Main Application Container -->
+    <div id="app-container" class="w-full max-w-6xl h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        
+        <!-- Header -->
+        <header class="bg-gray-800 text-white p-4 flex justify-between items-center shadow-md z-10">
+            <h1 class="text-xl md:text-2xl font-bold">Accounting Adventure</h1>
+            <div id="user-info" class="text-right">
+                <div id="user-name-display" class="text-sm font-medium text-white">Welcome!</div>
+                <div id="user-id-display" class="text-xs text-gray-400">UserID: Loading...</div>
+                <div id="total-progress" class="text-sm font-medium text-blue-300">Progress: 0/10 Levels</div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-1 overflow-y-auto p-6 md:p-10 bg-gray-50">
+            
+            <!-- Loading Spinner View -->
+            <div id="loading-view" class="flex flex-col items-center justify-center h-full">
+                <div class="spinner"></div>
+                <p class="mt-4 text-gray-600 font-medium">Connecting to learning database...</p>
+            </div>
+
+            <!-- Login View -->
+            <div id="login-view" class="hidden h-full flex flex-col justify-center items-center">
+                <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md text-center">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-6">Welcome to Accounting Adventure!</h2>
+                    <p class="text-gray-600 mb-6">Please enter your name to save your progress and see the leaderboard.</p>
+                    <form id="login-form">
+                        <label for="name-input" class="block text-left text-sm font-medium text-gray-700 mb-2">Your Name:</label>
+                        <input type="text" id="name-input" class="w-full p-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500" placeholder="Enter your name" required>
+                        <button type="submit" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all text-lg">
+                            Start Learning
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Level Select View -->
+            <div id="level-select-view" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-700">Select Your Chapter</h2>
+                    <button id="leaderboard-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-all">
+                        View Leaderboard
+                    </button>
+                </div>
+                <div id="level-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Level cards will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Game View -->
+            <div id="game-view" class="hidden h-full flex flex-col">
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 id="game-level-title" class="text-2xl font-semibold text-blue-700">Level Title</h2>
+                        <div id="game-progress" class="text-lg font-medium text-gray-600">Question 1 / 5</div>
+                    </div>
+                    
+                    <!-- Question Area -->
+                    <div id="question-area" class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <p id="question-text" class="text-lg text-gray-800"></p>
+                    </div>
+
+                    <!-- Answer Area -->
+                    <div id="answer-area" class="space-y-4">
+                        <!-- Answers will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Game Footer -->
+                <div class="mt-8 pt-4 border-t border-gray-200">
+                    <div id="feedback-area" class="text-lg font-medium mb-4 h-6"></div>
+                    <div class="flex justify-between items-center">
+                        <button id="back-to-levels-btn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg shadow-sm transition-all">
+                            Back to Levels
+                        </button>
+                        <button id="next-question-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-all">
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Over View -->
+            <div id="game-over-view" class="hidden text-center h-full flex flex-col justify-center items-center">
+                <h2 id="game-over-title" class="text-3xl font-bold text-green-600 mb-4">Level Complete!</h2>
+                <p class="text-xl text-gray-700 mb-2">Your score:</p>
+                <p id="final-score" class="text-6xl font-bold text-blue-600 mb-8">0 / 0</p>
+                <p id="next-level-unlocked-msg" class="text-lg text-gray-600 mb-8">You've unlocked the next level!</p>
+                <button id="return-to-levels-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-all text-lg">
+                    Return to Levels
+                </button>
+            </div>
+
+            <!-- Leaderboard View -->
+            <div id="leaderboard-view" class="hidden h-full flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-700">Leaderboard</h2>
+                    <button id="back-to-levels-from-leaderboard-btn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg shadow-sm transition-all">
+                        Back to Levels
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto bg-white rounded-lg shadow-md">
+                    <table class="w-full min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Score</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Levels Completed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Leaderboard rows will be dynamically inserted here -->
+                            <tr><td colspan="4" class="p-6 text-center text-gray-500">Loading leaderboard...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Custom Modal for Errors -->
+    <div id="error-modal" class="modal-backdrop hidden">
+        <div class="modal-content">
+            <h3 class="text-xl font-semibold text-red-600 mb-4">An Error Occurred</h3>
+            <p id="error-message" class="text-gray-700 mb-6"></p>
+            <button id="close-modal-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-all">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            setDoc, 
+            onSnapshot,
+            collection,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- GLOBAL CONFIG & STATE ---
+        // These global variables are provided by the environment.
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'accounting-game-default';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth, userId;
+        let userName = "";
+        let currentLevelId = null;
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let userProgress = {};
+        let unsubscribeProgress = null; // To detach the Firestore listener
+
+        // --- GAME CONTENT ---
+        // All questions are derived from the provided documents.
+        const gameData = {
+            "level-1": {
+                title: "Ch 1: Intro to Managerial",
+                totalQuestions: 6,
+                questions: [
+                    { type: "mcq", text: "Setting profit goals for the year is which managerial responsibility?", options: ["Planning", "Directing", "Controlling"], answer: "Planning" },
+                    { type: "mcq", text: "Comparing the actual budget to the planned budget is which responsibility?", options: ["Planning", "Directing", "Controlling"], answer: "Controlling" },
+                    { type: "mcq", text: "Which type of accounting is future-focused and not bound by GAAP?", options: ["Financial", "Managerial"], answer: "Managerial" },
+                    { type: "mcq", text: "Which type of accounting provides information to external investors and creditors?", options: ["Financial", "Managerial"], answer: "Financial" },
+                    { type: "mcq", text: "Overseeing daily operations and coordinating staff falls under:", options: ["Planning", "Directing", "Controlling"], answer: "Directing" },
+                    { type: "mcq", text: "The IMA (Institute of Management Accountants) provides ethical guidance for:", options: ["Financial Accountants", "Managerial Accountants", "Public Auditors"], answer: "Managerial Accountants" }
+                ]
+            },
+            "level-2": {
+                title: "Ch 2: Building Blocks",
+                totalQuestions: 7,
+                questions: [
+                    { type: "mcq", text: "A law firm provides an intangible service. What type of company is it?", options: ["Service", "Merchandising", "Manufacturing"], answer: "Service" },
+                    { type: "mcq", text: "A company that buys finished goods and resells them (e.g., Target) is a:", options: ["Service", "Merchandising", "Manufacturing"], answer: "Merchandising" },
+                    { type: "mcq", text: "Wood used to make a table is a:", options: ["Direct Cost", "Indirect Cost"], answer: "Direct Cost" },
+                    { type: "mcq", text: "Factory rent is a:", options: ["Direct Cost", "Indirect Cost (MOH)"], answer: "Indirect Cost (MOH)" },
+                    { type: "mcq", text: "Sales commissions are what type of cost?", options: ["Product Cost", "Period Cost"], answer: "Period Cost" },
+                    { type: "mcq", text: "Wages for factory assembly workers are a:", options: ["Product Cost", "Period Cost"], answer: "Product Cost" },
+                    { type: "mcq", text: "Total Fixed Costs ____________ as volume increases.", options: ["Stay constant", "Increase", "Decrease"], answer: "Stay constant" }
+                ]
+            },
+            "level-3": {
+                title: "Ch 3: Job Costing",
+                totalQuestions: 6,
+                questions: [
+                    { type: "mcq", text: "A custom home builder would use which costing system?", options: ["Job Costing", "Process Costing"], answer: "Job Costing" },
+                    { type: "mcq", text: "A soda manufacturer (like Coca-Cola) would use which costing system?", options: ["Job Costing", "Process Costing"], answer: "Process Costing" },
+                    { type: "calc", text: "Estimated MOH is $100,000. Estimated Direct Labor Hours are 10,000. What is the Predetermined MOH Rate per hour?", answer: 10 },
+                    { type: "mcq", text: "A job uses 5 Direct Labor Hours. The MOH rate is $10/hour. How much MOH is *applied* to the job?", options: ["$10", "$5", "$50", "$500"], answer: "$50" },
+                    { type: "mcq", text: "If Applied MOH ($50k) is LESS than Actual MOH ($60k), the variance is:", options: ["Overallocated", "Underallocated"], answer: "Underallocated" },
+                    { type: "mcq", text: "If the MOH variance is Underallocated, it must be (typically) closed to COGS, which will...", options: ["Increase COGS", "Decrease COGS"], answer: "Increase COGS" }
+                ]
+            },
+            "level-4": {
+                title: "Ch 4: Activity-Based Costing",
+                totalQuestions: 7,
+                questions: [
+                    { type: "mcq", text: "Assembling a single unit is what level of activity?", options: ["Unit-Level", "Batch-Level", "Product-Level", "Facility-Level"], answer: "Unit-Level" },
+                    { type: "mcq", text: "Setting up a machine for a new batch of 100 units is a:", options: ["Unit-Level", "Batch-Level", "Product-Level", "Facility-Level"], answer: "Batch-Level" },
+                    { type: "mcq", text: "Designing a new product line is a:", options: ["Unit-Level", "Batch-Level", "Product-Level", "Facility-Level"], answer: "Product-Level" },
+                    { type: "mcq", text: "Paying rent for the entire factory is a:", options: ["Unit-Level", "Batch-Level", "Product-Level", "Facility-Level"], answer: "Facility-Level" },
+                    { type: "mcq", text: "Which is NOT one of the 8 Wastes of Lean (DOWNTIME)?", options: ["Defects", "Overproduction", "Waiting", "Profitability"], answer: "Profitability" },
+                    { type: "mcq", text: "Cost of warranty repairs is what type of quality cost?", options: ["Prevention", "Appraisal", "Internal Failure", "External Failure"], answer: "External Failure" },
+                    { type: "mcq", text: "Cost of employee training to avoid defects is a:", options: ["Prevention", "Appraisal", "Internal Failure", "External Failure"], answer: "Prevention" }
+                ]
+            },
+            "level-5": {
+                title: "Ch 6: Cost Behavior",
+                totalQuestions: 6,
+                questions: [
+                    { type: "mcq", text: "The cost equation is y = vx + f. What does 'f' represent?", options: ["Total Variable Cost", "Total Fixed Cost", "Total Cost", "Volume"], answer: "Total Fixed Cost" },
+                    { type: "mcq", text: "In the cost equation y = vx + f, what does 'v' represent?", options: ["Variable cost per unit", "Total Fixed Cost", "Total Cost", "Volume"], answer: "Variable cost per unit" },
+                    { type: "mcq", text: "A cost that is $10 per unit regardless of volume is a:", options: ["Fixed Cost", "Variable Cost", "Mixed Cost"], answer: "Variable Cost" },
+                    { type: "calc", text: "High point: 500 units, $2000 cost. Low point: 100 units, $1200 cost. What is the variable cost (v) per unit?", answer: 2 },
+                    { type: "calc", text: "Using the High-Low data from the last question (v=$2), what is the total fixed cost (f)? (Use low point: 100 units, $1200 cost)", answer: 1000 },
+                    { type: "mcq", text: "The Contribution Margin Income Statement is required by GAAP.", options: ["True", "False"], answer: "False" }
+                ]
+            },
+            "level-6": {
+                title: "Ch 7: CVP Analysis",
+                totalQuestions: 6,
+                questions: [
+                    { type: "calc", text: "Selling Price is $50. Variable Cost is $20. What is the Contribution Margin per unit?", answer: 30 },
+                    { type: "calc", text: "CM per unit is $30. Fixed Costs are $210,000. What is the Breakeven Point in UNITS?", answer: 7000 },
+                    { type: "calc", text: "CM per unit is $30. Fixed Costs are $210,000. Target Profit is $60,000. How many units must be sold?", answer: 9000 },
+                    { type: "calc", text: "Contribution Margin Ratio is 60%. Fixed Costs are $210,000. What is the Breakeven Point in DOLLARS?", answer: 350000 },
+                    { type: "mcq", text: "If you sell 11,000 tickets but your breakeven is 7,000 tickets, your Margin of Safety in units is:", options: ["11,000", "7,000", "4,000", "18,000"], answer: "4,000" },
+                    { type: "mcq", text: "A high Operating Leverage means a small increase in sales leads to a...", options: ["Small increase in profit", "Large increase in profit", "Decrease in profit"], answer: "Large increase in profit" }
+                ]
+            },
+            "level-7": {
+                title: "Ch 8: Short-Term Decisions",
+                totalQuestions: 6,
+                questions: [
+                    { type: "mcq", text: "A cost that has already been incurred and cannot be changed is a(n):", options: ["Relevant Cost", "Opportunity Cost", "Sunk Cost"], answer: "Sunk Cost" },
+                    { type: "mcq", text: "For a special order, you should accept if the Incremental Revenue is ______ the Incremental Cost.", options: ["Greater than", "Less than", "Equal to"], answer: "Greater than" },
+                    { type: "mcq", text: "You should DROP a product line if the Lost Contribution Margin is ______ the Avoidable Fixed Costs.", options: ["Greater than", "Less than"], answer: "Less than" },
+                    { type: "mcq",text: "When resources are constrained, you should prioritize products with the highest:", options: ["Selling Price", "Contribution Margin per Unit", "CM per Unit of Constraint"], answer: "CM per Unit of Constraint" },
+                    { type: "mcq", text: "You should MAKE a component (not buy) if the cost to buy is ______ the *avoidable* cost to make.", options: ["Greater than", "Less than"], answer: "Greater than" },
+                    { type: "mcq", text: "You should PROCESS a product further if the Additional Revenue is ______ the Additional Processing Costs.", options: ["Greater than", "Less than"], answer: "Greater than" }
+                ]
+            },
+            "level-8": {
+                title: "Ch 9: The Master Budget",
+                totalQuestions: 6,
+                questions: [
+                    { type: "mcq", text: "Which budget MUST be prepared first?", options: ["Production Budget", "Sales Budget", "Cash Budget", "Direct Materials Budget"], answer: "Sales Budget" },
+                    { type: "mcq", text: "Which budget is prepared *after* the Sales Budget but *before* the Direct Materials Budget?", options: ["Production Budget", "Cash Budget", "Budgeted Income Statement"], answer: "Production Budget" },
+                    { type: "mcq", text: "The Cash Budget, Capital Expenditure Budget, and Budgeted Balance Sheet are all part of the:", options: ["Operating Budgets", "Financial Budgets"], answer: "Financial Budgets" },
+                    { type: "calc", text: "Expected Sales: 100 units. Desired End Inv: 20 units. Begin Inv: 10 units. How many units to PRODUCE?", answer: 110 },
+                    { type: "mcq", text: "A merchandiser (like Target) prepares which budget instead of a Production Budget?", options: ["Sales Budget", "Purchases Budget", "MOH Budget"], answer: "Purchases Budget" },
+                    { type: "mcq", text: "Budgets are used for:", options: ["Planning only", "Controlling only", "Planning and Controlling", "Neither"], answer: "Planning and Controlling" }
+                ]
+            },
+            "level-9": {
+                title: "Ch 10: Performance Evaluation",
+                totalQuestions: 7,
+                questions: [
+                    { type: "mcq", text: "The HR department is evaluated on its ability to control costs. It is a(n):", options: ["Cost Center", "Revenue Center", "Profit Center", "Investment Center"], answer: "Cost Center" },
+                    { type: "mcq", text: "A sales department, evaluated only on its ability to generate sales, is a(n):", options: ["Cost Center", "Revenue Center", "Profit Center", "Investment Center"], answer: "Revenue Center" },
+                    { type: "mcq", text: "A store manager, evaluated on both revenues and costs, runs a(n):", options: ["Cost Center", "Revenue Center", "Profit Center", "Investment Center"], answer: "Profit Center" },
+                    { type: "mcq", text: "A division VP, evaluated on revenues, costs, AND efficient use of assets, runs a(n):", options: ["Cost Center", "Revenue Center", "Profit Center", "Investment Center"], answer: "Investment Center" },
+                    { type: "calc", text: "Operating Income is $20,000. Total Assets are $100,000. What is the ROI?", answer: 20 },
+                    { type: "calc", text: "Operating Income is $20k. Assets are $100k. Target Rate of Return is 15%. What is the Residual Income (RI)?", answer: 5000 },
+                    { type: "mcq", text: "Which Balanced Scorecard perspective asks 'How do customers see us?'", options: ["Financial", "Customer", "Internal Business", "Learning & Growth"], answer: "Customer" }
+                ]
+            },
+            "level-10": {
+                title: "Ch 12: Capital Budgeting",
+                totalQuestions: 6,
+                questions: [
+                    { type: "calc", text: "An investment costs $100,000. It provides annual net cash flows of $25,000. What is the Payback Period in years?", answer: 4 },
+                    { type: "mcq", text: "The Payback Period method is superior because it considers the time value of money.", options: ["True", "False"], answer: "False" },
+                    { type: "calc", text: "A project costs $100. The Present Value (PV) of its future cash flows is $120. What is the Net Present Value (NPV)?", answer: 20 },
+                    { type: "mcq", text: "If a project's NPV is positive ($20), you should:", options: ["Accept the project", "Reject the project"], answer: "Accept the project" },
+                    { type: "mcq", text: "If a project's Internal Rate of Return (IRR) is 15% and the company's required rate of return is 12%, you should:", options: ["Accept the project", "Reject the project"], answer: "Accept the project" },
+                    { type: "mcq", text: "Which two methods consider the time value of money?", options: ["Payback & ARR", "NPV & IRR", "Payback & NPV", "ARR & IRR"], answer: "NPV & IRR" }
+                ]
+            }
+        };
+
+        // --- DOM ELEMENTS ---
+        const views = {
+            loading: document.getElementById('loading-view'),
+            login: document.getElementById('login-view'),
+            levelSelect: document.getElementById('level-select-view'),
+            game: document.getElementById('game-view'),
+            gameOver: document.getElementById('game-over-view'),
+            leaderboard: document.getElementById('leaderboard-view')
+        };
+        const levelGrid = document.getElementById('level-grid');
+        const gameLevelTitle = document.getElementById('game-level-title');
+        const gameProgress = document.getElementById('game-progress');
+        const questionText = document.getElementById('question-text');
+        const answerArea = document.getElementById('answer-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+        const backToLevelsBtn = document.getElementById('back-to-levels-btn');
+        const returnToLevelsBtn = document.getElementById('return-to-levels-btn');
+        const gameOverTitle = document.getElementById('game-over-title');
+        const finalScoreText = document.getElementById('final-score');
+        const nextLevelUnlockedMsg = document.getElementById('next-level-unlocked-msg');
+        const userIdDisplay = document.getElementById('user-id-display');
+        const userNameDisplay = document.getElementById('user-name-display');
+        const totalProgressDisplay = document.getElementById('total-progress');
+        const errorModal = document.getElementById('error-modal');
+        const errorMessage = document.getElementById('error-message');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const loginForm = document.getElementById('login-form');
+        const nameInput = document.getElementById('name-input');
+        const leaderboardBtn = document.getElementById('leaderboard-btn');
+        const leaderboardTableBody = document.getElementById('leaderboard-table-body');
+        const backToLevelsFromLeaderboardBtn = document.getElementById('back-to-levels-from-leaderboard-btn');
+
+        // --- VIEW NAVIGATION ---
+        function showView(viewName) {
+            Object.values(views).forEach(view => view.classList.add('hidden'));
+            if (views[viewName]) {
+                views[viewName].classList.remove('hidden');
+                // Ensure flex display for game view if it's the one being shown
+                if (viewName === 'game' || viewName === 'gameOver' || viewName === 'loading' || viewName === 'login' || viewName === 'leaderboard') {
+                    views[viewName].classList.add('flex', 'flex-col');
+                }
+            }
+        }
+
+        // --- ERROR HANDLING ---
+        function showError(message) {
+            console.error(message);
+            errorMessage.textContent = message;
+            errorModal.classList.remove('hidden');
+        }
+
+        closeModalBtn.addEventListener('click', () => {
+            errorModal.classList.add('hidden');
+        });
+
+        // --- FIREBASE & APP INITIALIZATION ---
+        async function initApp() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setLogLevel('Debug'); // Enable Firestore logging
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userIdDisplay.textContent = `UserID: ${userId}`;
+                        console.log("User is authenticated. UID:", userId);
+
+                        // Check if user has a profile (name)
+                        showView('loading');
+                        // CORRECTED PATH: Use separate arguments for doc() and follow public data structure
+                        const userProfileRef = doc(db, 'artifacts', appId, 'public', 'data', 'accountingUsers', userId);
+                        const userProfileSnap = await getDoc(userProfileRef);
+
+                        if (userProfileSnap.exists()) {
+                            userName = userProfileSnap.data().name;
+                            userNameDisplay.textContent = `Player: ${userName}`;
+                            await loadProgress();
+                        } else {
+                            // User is authenticated but has no name, show login screen
+                            console.log("No user profile found, showing login.");
+                            showView('login');
+                        }
+                    } else {
+                        console.log("No user found, attempting sign-in...");
+                        await firebaseSignIn();
+                    }
+                });
+
+            } catch (err) {
+                showError(`Firebase Init Error: ${err.message}`);
+                showView('levelSelect'); // Show a non-functional level select
+                renderLevelSelectScreen(); // Render with default (locked) state
+            }
+        }
+
+        async function firebaseSignIn() {
+            try {
+                if (initialAuthToken) {
+                    console.log("Signing in with custom token...");
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    console.log("Signing in anonymously...");
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                showError(`Authentication Error: ${err.message}`);
+            }
+        }
+
+        // --- PROGRESS & DATA HANDLING ---
+        async function loadProgress() {
+            if (!userId) return;
+
+            // CORRECTED PATH: Use separate arguments and point to the user's progress document
+            const progressDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'accountingGameProgress', userId);
+
+            try {
+                // Try to get the document first
+                const docSnap = await getDoc(progressDocRef);
+                
+                if (!docSnap.exists()) {
+                    console.log("No progress found. Creating initial document...");
+                    await createInitialProgress();
+                }
+
+                // Attach a real-time listener
+                if (unsubscribeProgress) unsubscribeProgress(); // Detach old listener if any
+                
+                unsubscribeProgress = onSnapshot(progressDocRef, (doc) => {
+                    if (doc.exists()) {
+                        userProgress = doc.data();
+                        console.log("Progress loaded/updated:", userProgress);
+                        renderLevelSelectScreen();
+                        updateTotalProgress();
+                        showView('levelSelect');
+                    } else {
+                        console.log("Document still doesn't exist after creation attempt.");
+                    }
+                }, (err) => {
+                    showError(`Firestore Snapshot Error: ${err.message}`);
+                });
+
+            } catch (err) {
+                showError(`Error loading progress: ${err.message}`);
+            }
+        }
+
+        async function createInitialProgress() {
+            if (!userId) return;
+            // CORRECTED PATH: Use separate arguments
+            const progressDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'accountingGameProgress', userId);
+            
+            const initialProgress = {};
+            Object.keys(gameData).forEach((levelId, index) => {
+                initialProgress[levelId] = {
+                    unlocked: index === 0, // Only level 1 is unlocked
+                    score: 0,
+                    totalQuestions: gameData[levelId].totalQuestions,
+                    completed: false
+                };
+            });
+
+            try {
+                // Set the document with the initial progress map
+                await setDoc(progressDocRef, initialProgress);
+                console.log("Initial progress document created.");
+            } catch (err) {
+                showError(`Error creating initial progress: ${err.message}`);
+            }
+        }
+
+        async function updateLevelProgress(levelId, finalScore) {
+            if (!userId) return;
+
+            const currentLevelIndex = Object.keys(gameData).indexOf(levelId);
+            const nextLevelId = Object.keys(gameData)[currentLevelIndex + 1];
+
+            const updatedData = { ...userProgress }; // userProgress is the map from the doc
+            
+            // Update current level
+            updatedData[levelId] = {
+                ...updatedData[levelId], // Keep existing data like totalQuestions
+                score: finalScore,
+                completed: true
+            };
+
+            // Unlock next level if it exists
+            if (nextLevelId && updatedData[nextLevelId]) {
+                updatedData[nextLevelId] = {
+                    ...updatedData[nextLevelId],
+                    unlocked: true
+                };
+            } else if (nextLevelId) {
+                // Handle case where next level data might be missing (though createInitialProgress should prevent this)
+                updatedData[nextLevelId] = {
+                    unlocked: true,
+                    score: 0,
+                    totalQuestions: gameData[nextLevelId].totalQuestions,
+                    completed: false
+                };
+            }
+
+            try {
+                // CORRECTED PATH: Use separate arguments
+                const progressDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'accountingGameProgress', userId);
+                // Set the document with the entire updated progress map
+                await setDoc(progressDocRef, updatedData); 
+                console.log("Progress updated in Firestore.");
+            } catch (err) {
+                showError(`Error updating progress: ${err.message}`);
+            }
+        }
+
+        // --- RENDERING ---
+        function renderLevelSelectScreen() {
+            levelGrid.innerHTML = ""; // Clear existing levels
+            let levelIndex = 1;
+            
+            if (Object.keys(userProgress).length === 0) {
+                 // Handle case where progress isn't loaded yet
+                levelGrid.innerHTML = "<p>Loading levels...</p>";
+                return;
+            }
+
+            for (const levelId in gameData) {
+                const levelInfo = gameData[levelId];
+                const progress = userProgress[levelId] || { unlocked: levelIndex === 1, completed: false, score: 0 };
+                
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-xl shadow-lg transition-all transform ${
+                    progress.unlocked 
+                    ? 'bg-white hover:shadow-xl hover:-translate-y-1 cursor-pointer' 
+                    : 'bg-gray-300 text-gray-500'
+                }`;
+                
+                let icon = '';
+                if (progress.completed) {
+                    icon = `<i data-lucide="check-circle" class="w-6 h-6 text-green-500"></i>`;
+                } else if (progress.unlocked) {
+                    icon = `<i data-lucide="play-circle" class="w-6 h-6 text-blue-500"></i>`;
+                } else {
+                    icon = `<i data-lucide="lock" class="w-6 h-6 text-gray-500"></i>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-semibold ${progress.unlocked ? 'text-blue-600' : 'text-gray-600'}">Level ${levelIndex}</span>
+                        ${icon}
+                    </div>
+                    <h3 class="text-lg font-bold ${progress.unlocked ? 'text-gray-800' : 'text-gray-600'} mb-2">${levelInfo.title}</h3>
+                    <div class="text-sm ${progress.unlocked ? 'text-gray-600' : 'text-gray-500'}">
+                        ${progress.completed ? `Score: ${progress.score} / ${progress.totalQuestions}` : (progress.unlocked ? 'Click to start' : 'Locked')}
+                    </div>
+                `;
+
+                if (progress.unlocked) {
+                    card.addEventListener('click', () => startGame(levelId));
+                }
+                
+                levelGrid.appendChild(card);
+                levelIndex++;
+            }
+            lucide.createIcons(); // Render icons
+        }
+
+        function updateTotalProgress() {
+            const totalLevels = Object.keys(gameData).length;
+            const completedLevels = Object.values(userProgress).filter(p => p.completed).length;
+            totalProgressDisplay.textContent = `Progress: ${completedLevels}/${totalLevels} Levels`;
+        }
+
+        // --- LEADERBOARD LOGIC ---
+        async function showLeaderboard() {
+            showView('leaderboard');
+            leaderboardTableBody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-gray-500">Loading leaderboard...</td></tr>';
+
+            try {
+                // 1. Fetch all user names
+                const usersMap = {};
+                // CORRECTED PATH: Use separate arguments for collection()
+                const usersCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'accountingUsers');
+                const usersSnapshot = await getDocs(usersCollectionRef);
+                usersSnapshot.forEach((doc) => {
+                    usersMap[doc.id] = doc.data().name || "Anonymous";
+                });
+
+                // 2. Fetch all user progress
+                // CORRECTED PATH: Use separate arguments for collection()
+                const progressCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'accountingGameProgress');
+                const progressSnapshot = await getDocs(progressCollectionRef);
+
+                let leaderboardData = [];
+                progressSnapshot.forEach((doc) => {
+                    const userId = doc.id;
+                    const progressData = doc.data(); // This is the map of levels
+                    let totalScore = 0;
+                    let levelsCompleted = 0;
+
+                    Object.values(progressData).forEach(level => {
+                        totalScore += level.score || 0;
+                        if (level.completed) {
+                            levelsCompleted++;
+                        }
+                    });
+
+                    leaderboardData.push({
+                        name: usersMap[userId] || "Anonymous",
+                        totalScore: totalScore,
+                        levelsCompleted: levelsCompleted
+                    });
+                });
+
+                // 3. Sort data
+                leaderboardData.sort((a, b) => {
+                    if (a.totalScore !== b.totalScore) {
+                        return b.totalScore - a.totalScore; // Higher score first
+                    }
+                    return b.levelsCompleted - a.levelsCompleted; // Higher levels completed first
+                });
+
+                // 4. Render table
+                leaderboardTableBody.innerHTML = ""; // Clear loading
+                if (leaderboardData.length === 0) {
+                    leaderboardTableBody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-gray-500">No players on the leaderboard yet.</td></tr>';
+                    return;
+                }
+
+                leaderboardData.forEach((player, index) => {
+                    const row = document.createElement('tr');
+                    row.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${index + 1}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${player.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${player.totalScore}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${player.levelsCompleted} / ${Object.keys(gameData).length}</td>
+                    `;
+                    leaderboardTableBody.appendChild(row);
+                });
+
+            } catch (err) {
+                showError(`Error loading leaderboard: ${err.message}`);
+                leaderboardTableBody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-red-500">Could not load leaderboard.</td></tr>';
+            }
+        }
+
+        // --- GAME LOGIC ---
+        function startGame(levelId) {
+            currentLevelId = levelId;
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            showView('game');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const level = gameData[currentLevelId];
+            const question = level.questions[currentQuestionIndex];
+            
+            gameLevelTitle.textContent = level.title;
+            gameProgress.textContent = `Question ${currentQuestionIndex + 1} / ${level.totalQuestions}`;
+            questionText.textContent = question.text;
+            answerArea.innerHTML = ""; // Clear previous answers
+            feedbackArea.textContent = "";
+            nextQuestionBtn.textContent = "Next";
+            nextQuestionBtn.disabled = true;
+
+            if (question.type === 'mcq') {
+                question.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.className = "w-full text-left p-4 bg-white rounded-lg border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all";
+                    button.addEventListener('click', () => selectAnswer(button, option, question.answer));
+                    answerArea.appendChild(button);
+                });
+            } else if (question.type === 'calc') {
+                const input = document.createElement('input');
+                input.type = "number";
+                input.className = "w-full p-4 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500";
+                input.placeholder = "Enter your answer (numbers only)";
+                
+                const submitBtn = document.createElement('button');
+                submitBtn.textContent = "Submit Answer";
+                submitBtn.className = "mt-2 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg shadow-sm";
+                
+                submitBtn.addEventListener('click', () => {
+                    const userAnswer = parseFloat(input.value);
+                    selectAnswer(submitBtn, userAnswer, question.answer);
+                });
+                
+                answerArea.appendChild(input);
+                answerArea.appendChild(submitBtn);
+                // Allow submitting by pressing Enter
+                input.addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') {
+                        const userAnswer = parseFloat(input.value);
+                        selectAnswer(submitBtn, userAnswer, question.answer);
+                    }
+                });
+            }
+        }
+
+        function selectAnswer(selectedElement, selectedAnswer, correctAnswer) {
+            // Disable all answer options
+            const answerButtons = answerArea.querySelectorAll('button');
+            const answerInputs = answerArea.querySelectorAll('input');
+            answerButtons.forEach(btn => btn.disabled = true);
+            answerInputs.forEach(inp => inp.disabled = true);
+
+            let isCorrect = false;
+            if (typeof selectedAnswer === 'string' && typeof correctAnswer === 'string') {
+                 isCorrect = selectedAnswer.toLowerCase() === correctAnswer.toLowerCase();
+            } else {
+                 isCorrect = selectedAnswer === correctAnswer;
+            }
+
+            if (isCorrect) {
+                currentScore++;
+                feedbackArea.textContent = "Correct!";
+                feedbackArea.className = "text-lg font-medium text-green-600";
+                if (selectedElement.tagName === 'BUTTON' && !answerInputs.length > 0) { // MCQ
+                    selectedElement.classList.add('bg-green-100', 'border-green-500');
+                }
+            } else {
+                feedbackArea.textContent = `Incorrect. The correct answer was: ${correctAnswer}`;
+                feedbackArea.className = "text-lg font-medium text-red-600";
+                if (selectedElement.tagName === 'BUTTON' && !answerInputs.length > 0) { // MCQ
+                    selectedElement.classList.add('bg-red-100', 'border-red-500');
+                    // Highlight the correct answer
+                    answerButtons.forEach(btn => {
+                        if (btn.textContent.toLowerCase() === correctAnswer.toLowerCase()) {
+                            btn.classList.add('bg-green-100', 'border-green-500');
+                        }
+                    });
+                }
+            }
+            
+            nextQuestionBtn.disabled = false;
+            if (currentQuestionIndex === gameData[currentLevelId].questions.length - 1) {
+                nextQuestionBtn.textContent = "Finish Level";
+            }
+        }
+
+        function handleNextQuestion() {
+            if (currentQuestionIndex === gameData[currentLevelId].questions.length - 1) {
+                // End of level
+                showGameOver();
+            } else {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        async function showGameOver() {
+            const level = gameData[currentLevelId];
+            gameOverTitle.textContent = `Level ${Object.keys(gameData).indexOf(currentLevelId) + 1} Complete!`;
+            finalScoreText.textContent = `${currentScore} / ${level.totalQuestions}`;
+            
+            // Check if unlocking next level
+            const currentLevelIndex = Object.keys(gameData).indexOf(currentLevelId);
+            const nextLevelId = Object.keys(gameData)[currentLevelIndex + 1];
+
+            // Check if progress exists for next level, which it should from createInitialProgress
+            const nextLevelProgress = nextLevelId ? userProgress[nextLevelId] : null;
+
+            if (nextLevelId && nextLevelProgress && !nextLevelProgress.unlocked) {
+                nextLevelUnlockedMsg.textContent = `Well done! You've unlocked ${gameData[nextLevelId].title}.`;
+                nextLevelUnlockedMsg.classList.remove('hidden');
+            } else if (nextLevelId) {
+                 nextLevelUnlockedMsg.textContent = `Great review!`;
+                 nextLevelUnlockedMsg.classList.remove('hidden');
+            } else {
+                nextLevelUnlockedMsg.textContent = "Congratulations! You've completed all levels!";
+                nextLevelUnlockedMsg.classList.remove('hidden');
+            }
+            
+            showView('gameOver');
+            await updateLevelProgress(currentLevelId, currentScore);
+        }
+
+        // --- EVENT LISTENERS ---
+        nextQuestionBtn.addEventListener('click', handleNextQuestion);
+        backToLevelsBtn.addEventListener('click', () => showView('levelSelect'));
+        returnToLevelsBtn.addEventListener('click', () => showView('levelSelect'));
+        leaderboardBtn.addEventListener('click', showLeaderboard);
+        backToLevelsFromLeaderboardBtn.addEventListener('click', () => showView('levelSelect'));
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const enteredName = nameInput.value.trim();
+            if (enteredName && userId) {
+                showView('loading');
+                userName = enteredName;
+                try {
+                    // CORRECTED PATH: Use separate arguments
+                    const userProfileRef = doc(db, 'artifacts', appId, 'public', 'data', 'accountingUsers', userId);
+                    await setDoc(userProfileRef, { name: userName, userId: userId });
+                    userNameDisplay.textContent = `Player: ${userName}`;
+                    await loadProgress(); // This will create progress if it doesn't exist and then show level select
+                } catch (err) {
+                    showError(`Failed to save name: ${err.message}`);
+                    showView('login');
+                }
+            }
+        });
+
+        // --- START THE APP ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+    </script>
+</body>
+</html>
