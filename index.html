@@ -211,7 +211,13 @@
         // --- GLOBAL CONFIG & STATE ---
         // These global variables are provided by the environment.
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'accounting-game-default';
-        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+      const firebaseConfig = {apiKey: "AIzaSyAXbRBGnPXwrtPrOHgKUzDSF_7U06YGn68",
+  authDomain: "accounting-game-3c0ca.firebaseapp.com",  projectId: "accounting-game-3c0ca",
+  storageBucket: "accounting-game-3c0ca.firebasestorage.app",
+  messagingSenderId: "382017832266",
+  appId: "1:382017832266:web:2af7f6c246e55afd2fadb3",
+  measurementId: "G-48RMS0JRKX"};
+
         const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
         let db, auth, userId;
